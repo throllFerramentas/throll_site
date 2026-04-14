@@ -1,0 +1,28 @@
+services:
+
+  throll_ferramentias_site:
+    build: .
+    container_name: throll_ferramentas_site
+    restart: unless-stopped
+    # environment:
+    #   - PORT=14000
+    ports:
+      - "14000:14000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.quiz-adm.rule=Host(`throllferramentas.com.br`)"
+      - "traefik.http.routers.quiz-adm.entrypoints=websecure"
+      - "traefik.http.routers.quiz-adm.tls=true"
+      - "traefik.http.routers.quiz-adm.tls.certresolver=myresolver"
+      - "traefik.http.services.quiz-adm.loadbalancer.server.port=14000"
+      # Adicione redirecionamento HTTP -> HTTPS:
+      - "traefik.http.routers.quiz-adm-http.rule=Host(`throllferramentas.com.br`)"
+      - "traefik.http.routers.quiz-adm-http.entrypoints=web"
+      - "traefik.http.routers.quiz-adm-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    networks:
+      - throll_network
+
+networks:
+  throll_network:
+    external: true
